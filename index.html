@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Himmel & Erde – Doppeluhr</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14151a">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--text:#1d1b16;--muted:#6b665b;--earth:#8a5a2b;--heaven:#3a6ea5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14151a;--card:#1e2028;--text:#efece4;--muted:#9a968b;--earth:#d9a066;--heaven:#8ec1f5}}
+:root[data-theme="dark"]{--bg:#14151a;--card:#1e2028;--text:#efece4;--muted:#9a968b;--earth:#d9a066;--heaven:#8ec1f5}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px 32px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:1.3rem;margin:0 0 4px;text-align:center}
+.sub{text-align:center;color:var(--muted);font-size:.9rem;margin:0 0 20px}
+.card{background:var(--card);border-radius:16px;padding:18px 16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.card h2{margin:0 0 12px;font-size:1rem;letter-spacing:.04em;text-transform:uppercase}
+.earth h2{color:var(--earth)}.heaven h2{color:var(--heaven)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.grid div{min-width:0}
+.num{font-size:clamp(1.3rem,7vw,2.2rem);font-variant-numeric:tabular-nums;font-weight:600}
+.earth .num{color:var(--earth)}.heaven .num{color:var(--heaven)}
+.lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.note{color:var(--muted);font-size:.8rem;text-align:center;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<h1>Himmel &amp; Erde</h1>
+<p class="sub">Vergangene Zeit seit dem 30.06.2026, 08:50 Uhr</p>
+
+<section class="card earth">
+<h2>🌍 Erde</h2>
+<div class="grid">
+<div><div class="num" id="e-d">0</div><div class="lbl">Tage</div></div>
+<div><div class="num" id="e-h">00</div><div class="lbl">Std</div></div>
+<div><div class="num" id="e-m">00</div><div class="lbl">Min</div></div>
+<div><div class="num" id="e-s">00</div><div class="lbl">Sek</div></div>
+<div><div class="num" id="e-ms">000</div><div class="lbl">ms</div></div>
+</div>
+</section>
+
+<section class="card heaven">
+<h2>✨ Himmel</h2>
+<div class="grid">
+<div><div class="num" id="h-d">0</div><div class="lbl">Tage</div></div>
+<div><div class="num" id="h-h">00</div><div class="lbl">Std</div></div>
+<div><div class="num" id="h-m">00</div><div class="lbl">Min</div></div>
+<div><div class="num" id="h-s">00</div><div class="lbl">Sek</div></div>
+<div><div class="num" id="h-ms">000</div><div class="lbl">ms</div></div>
+</div>
+</section>
+
+<p class="note">Hypothese: 10 Erdenjahre = 1 Stunde im Himmel.<br>1 Himmelssekunde ≈ 24,3 Erdenstunden · 1 Himmelsminute ≈ 61 Erdentage.<br>Rechnung: 10 Jahre = 87.600 Stunden, Faktor 87.600.</p>
+</main>
+<script>
+var START=new Date(2026,5,30,8,50,0,0).getTime();
+var FACTOR=87600; // 10 Jahre = 87.600 Std = 1 Std Himmel
+function pad(n,l){return String(n).padStart(l||2,"0")}
+function show(p,ms){
+  var d=Math.floor(ms/86400000);ms-=d*86400000;
+  var h=Math.floor(ms/3600000);ms-=h*3600000;
+  var m=Math.floor(ms/60000);ms-=m*60000;
+  var s=Math.floor(ms/1000);ms=Math.floor(ms-s*1000);
+  document.getElementById(p+"-d").textContent=d;
+  document.getElementById(p+"-h").textContent=pad(h);
+  document.getElementById(p+"-m").textContent=pad(m);
+  document.getElementById(p+"-s").textContent=pad(s);
+  document.getElementById(p+"-ms").textContent=pad(ms,3);
+}
+function tick(){
+  var e=Math.max(0,Date.now()-START);
+  show("e",e);
+  show("h",e/FACTOR);
+  requestAnimationFrame(tick);
+}
+tick();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
